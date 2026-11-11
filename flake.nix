@@ -81,20 +81,27 @@
 
           nativeBuildInputs = [
             pkgs.nodejs_22
-            pkgs.pnpm_10.configHook
+            pkgs.pnpm
+            pkgs.pnpmConfigHook
           ];
 
-          # Offline pnpm store. The hash pins the resolved dependency tree and
-          # MUST be refreshed whenever pnpm-lock.yaml changes: set it to
-          # `pkgs.lib.fakeHash`, build, paste back the "got: sha256-…" line.
+          # Offline pnpm store, fetched by fetchPnpmDeps as a fetcherVersion 3
+          # tarball and unpacked by pnpmConfigHook. Both use nixpkgs' default
+          # `pkgs.pnpm`, the same one the devShell has: the fetcher takes it as
+          # its default `pnpm` argument, the hook finds it on PATH. They must
+          # stay on one major, because the store layout is pnpm-major-specific.
           #
-          # pnpm_10 (not nixpkgs' default pnpm 11) on purpose, like klym: with
-          # the version-pinned attribute the fetch and the config hook run the same
-          # pnpm, which is what keeps the offline store readable at install time.
-          pnpmDeps = pkgs.pnpm_10.fetchDeps {
+          # The hash covers the lockfile, the pnpm major and the fetcher format,
+          # so refresh it whenever pnpm-lock.yaml changes, a nixpkgs bump moves
+          # the default pnpm to a new major, or fetcherVersion changes: set it
+          # to `pkgs.lib.fakeHash`, build, paste back the "got: sha256-…" line.
+          # A stale hash doesn't fail the fetch. Nix silently reuses the old
+          # output, and the mismatch only shows up in pnpmConfigHook as
+          # ERR_PNPM_NO_OFFLINE_TARBALL.
+          pnpmDeps = pkgs.fetchPnpmDeps {
             inherit (finalAttrs) pname version src;
             fetcherVersion = 3;
-            hash = "sha256-bF+5JqAoRnOqr+dc8B2636S0+jICt0k0GViVf6lCfJk=";
+            hash = "sha256-XDAfJAUn7nQZ9KeQ6eYaNu0OR+JEFMDuHXpLTb5C3Cc=";
           };
 
           buildPhase = ''
