@@ -254,8 +254,6 @@
             # Use the nix-provided interpreter; don't let uv fetch its own.
             export UV_PYTHON="${pkgs.python313}/bin/python3.13"
             export UV_PYTHON_DOWNLOADS=never
-            # Auto-install the privacy pre-commit guard (idempotent).
-            git config core.hooksPath .githooks 2>/dev/null || true
             echo "krantenwijk dev — $(python3 --version), uv $(uv --version), node $(node --version), pnpm $(pnpm --version), $(pg_ctl --version)"
           '';
         };

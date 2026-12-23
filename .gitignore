@@ -10,8 +10,6 @@ config/*.yaml
 !web/static/sample/vlissingen.csv
 # The design doc references private specifics; it lives locally only.
 docs/DESIGN.md
-# Real deny-list for the pre-commit guard (contains private patterns).
-.githooks/secret-patterns
 
 # ── python ───────────────────────────────────────────────────────
 __pycache__/
